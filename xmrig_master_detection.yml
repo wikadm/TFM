@@ -1,0 +1,60 @@
+title: Auto-Generated Cryptominer Detection (XMRig)
+id: 95127092-5b09-4a24-9b1b-7a7ba0094e41
+status: experimental
+description: Auto-generated Sigma rule aggregating IOCs from AlmaLinux behavioral cryptomining experiments.
+author: Automated EDR Pipeline
+date: 2026-06-02
+tags:
+    - attack.impact
+    - attack.t1496
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_hash:
+        Hashes|contains:
+            - SHA256='11976ee2aecf7f69799fe0c54cdd57f458d8bce19244d74afc2a295285b650cc'
+            - SHA256='7adad3ab55d17ba240f2f89a60d34318a2eee625929cfd5f81b6ea4401215bc3'
+            - SHA256='96076e04fc021376dff0f4696d928fdde99a86c4ea8e0bca809d16df9f86b661'
+            - SHA256='9d69228bce9ad3f1cde0f7fa0141e7588922227ee67b3c3f12788a0429909d06'
+            - SHA256='9ebd8b487210746c3fa88cfc5bbc1361ce052368494d30c05c623351fab7f339'
+            - SHA256='b1bb1dc43cea16802f5e51c1981bec3372995b2a15944392abc28150d7720e3d'
+            - SHA256='b20f39fc00d242e706b6c30367ad811c676e0575050a4ec2f30104b696944b49'
+            - SHA256='cdd84be77e4995fde989618523ecef562b5fff18d03ae5f098ba0dbe8591cb64'
+            - SHA256='d0889cfaf26bbfaa3165d4e4358cf86b186341e148a3d1e3bae0dcb5f7846e2a'
+            - SHA256='d62a28bec0f43cc801ba5826ac266b7f6e9af48e719a4498cb6e97b6fbd345b9'
+            - SHA256='e02038047e5d077ad2945b98d0c8dc7cb99457c1f4fd1b69a9870a5bbbe91d3f'
+
+    selection_cmd_flags:
+        CommandLine|contains|all:
+            - '-o '
+            - '-u '
+
+    selection_cmd_pools:
+        CommandLine|contains:
+            - '/dev/null'
+            - 'gulf.moneroocean.stream'
+
+    selection_path:
+        Image:
+            - '/proc/490021/exe'
+            - '/proc/530597/exe'
+            - '/proc/537852/exe'
+            - '/proc/549979/exe'
+            - '/proc/556527/exe'
+            - '/shared/miners_binaries/SRBMiner-Multi-3-2-5/SRBMiner-MULTI'
+            - '/shared/miners_binaries/cpuminer-opt/cpuminer'
+            - '/shared/miners_binaries/xmrig-6.26.0/xmrig'
+            - '/usr/bin/curl'
+            - '/usr/bin/ffmpeg'
+            - '/usr/bin/git'
+            - '/usr/bin/make'
+            - '/usr/bin/python3.12'
+            - '/usr/bin/stress-ng'
+            - '/usr/bin/wget'
+            - '/usr/bin/xz'
+
+    condition: selection_hash or (selection_cmd_flags and selection_cmd_pools) or selection_path
+falsepositives:
+    - Highly unlikely. May trigger on legitimate admin scripts combining -o and -u flags with known mining pool domains.
+level: high
